@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAP Math Assessment — 2024–25 Impact Report</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1117;
+    --paper: #f7f4ee;
+    --cream: #ede9e0;
+    --gold: #c8972a;
+    --gold-light: #e8c96a;
+    --teal: #1a6b5a;
+    --teal-light: #2a9478;
+    --rust: #b84230;
+    --rust-light: #e05a40;
+    --muted: #7a7468;
+    --rule: #ccc8be;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ──────────────────────────────────────── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 52px 64px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 420px; height: 100%;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 18px,
+      rgba(200,151,42,0.07) 18px,
+      rgba(200,151,42,0.07) 19px
+    );
+  }
+  .header-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.1s;
+  }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.1;
+    font-weight: 400;
+    max-width: 680px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.25s;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+  .header-sub {
+    margin-top: 18px;
+    font-size: 15px;
+    color: rgba(247,244,238,0.6);
+    font-weight: 400;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.4s;
+  }
+  .header-meta {
+    margin-top: 36px;
+    display: flex;
+    gap: 40px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.55s;
+  }
+  .header-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .header-meta-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(247,244,238,0.45);
+  }
+  .header-meta-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--paper);
+  }
+
+  /* ── MAIN LAYOUT ─────────────────────────────────── */
+  main {
+    padding: 56px 64px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* ── SECTION TITLES ──────────────────────────────── */
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* ── HERO METRICS ────────────────────────────────── */
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-bottom: 48px;
+    border: 1px solid var(--rule);
+  }
+  .metric-cell {
+    background: white;
+    padding: 32px 28px;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .metric-cell:nth-child(1) { animation-delay: 0.15s; }
+  .metric-cell:nth-child(2) { animation-delay: 0.25s; }
+  .metric-cell:nth-child(3) { animation-delay: 0.35s; }
+  .metric-cell:nth-child(4) { animation-delay: 0.45s; }
+  .metric-cell::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 28px; right: 28px;
+    height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s ease;
+  }
+  .metric-cell:hover::after { transform: scaleX(1); }
+  .metric-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .metric-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 52px;
+    line-height: 1;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .metric-value sup {
+    font-size: 22px;
+    vertical-align: super;
+  }
+  .metric-value.teal { color: var(--teal); }
+  .metric-value.gold { color: var(--gold); }
+  .metric-value.rust { color: var(--rust); }
+  .metric-footnote {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .metric-footnote strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ── TWO-COL LAYOUT ──────────────────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 48px;
+  }
+  .panel {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 32px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .panel:nth-child(1) { animation-delay: 0.2s; }
+  .panel:nth-child(2) { animation-delay: 0.35s; }
+  .panel-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--cream);
+  }
+
+  /* ── CGP DISTRIBUTION BAR ────────────────────────── */
+  .distribution-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .dist-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 80px;
+    flex-shrink: 0;
+  }
+  .dist-bar-wrap {
+    flex: 1;
+    height: 28px;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+  .dist-bar {
+    height: 100%;
+    transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+  }
+  .dist-bar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: white;
+    white-space: nowrap;
+  }
+  .dist-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── GRADE COMPARISON ────────────────────────────── */
+  .grade-row {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--cream);
+  }
+  .grade-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .grade-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .grade-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+  }
+  .grade-n {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .grade-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .grade-stat {
+    background: var(--cream);
+    padding: 10px 12px;
+  }
+  .grade-stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .grade-stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .grade-stat-value.teal { color: var(--teal); }
+
+  /* ── CGP SCATTER ─────────────────────────────────── */
+  .scatter-wrap {
+    margin-bottom: 48px;
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 32px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards 0.3s;
+  }
+  .scatter-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--cream);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .legend {
+    display: flex;
+    gap: 20px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  svg.scatter { width: 100%; height: 320px; }
+
+  /* ── STUDENT TABLE ───────────────────────────────── */
+  .table-wrap {
+    background: white;
+    border: 1px solid var(--rule);
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards 0.35s;
+    overflow: hidden;
+  }
+  .table-header {
+    padding: 24px 32px 20px;
+    border-bottom: 1px solid var(--cream);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .table-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .filter-tabs {
+    display: flex;
+    gap: 2px;
+  }
+  .filter-tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-tab.active, .filter-tab:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead tr {
+    background: var(--cream);
+  }
+  th {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  th:first-child { padding-left: 32px; }
+  th:last-child { padding-right: 32px; }
+  td {
+    padding: 13px 16px;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--cream);
+    vertical-align: middle;
+  }
+  td:first-child { padding-left: 32px; font-weight: 500; }
+  td:last-child { padding-right: 32px; }
+  tbody tr:hover { background: #faf9f6; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .cgp-pill {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 2px;
+  }
+  .cgp-high { background: #e6f3ef; color: var(--teal); }
+  .cgp-mid  { background: #fdf6e3; color: #8a6a10; }
+  .cgp-low  { background: #fdecea; color: var(--rust); }
+
+  .gain-positive { color: var(--teal); font-weight: 600; }
+  .gain-neutral   { color: var(--muted); }
+
+  .pctile-arrow {
+    font-size: 11px;
+    margin-left: 4px;
+  }
+
+  /* ── CALLOUT BOX ─────────────────────────────────── */
+  .callout {
+    border-left: 4px solid var(--gold);
+    background: white;
+    padding: 24px 28px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards 0.4s;
+  }
+  .callout-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .callout-body {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #3a3830;
+  }
+  .callout-body strong { color: var(--ink); }
+
+  /* ── FOOTER ──────────────────────────────────────── */
+  footer {
+    background: var(--cream);
+    border-top: 1px solid var(--rule);
+    padding: 24px 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ── ANIMATIONS ──────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 900px) {
+    header { padding: 36px 28px 32px; }
+    main { padding: 36px 28px; }
+    .hero-metrics { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    footer { padding: 20px 28px; flex-direction: column; gap: 8px; text-align: center; }
+  }
+  @media (max-width: 560px) {
+    .hero-metrics { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">TX Cohort · 2024–25 Academic Year</div>
+  <h1>Math Growth Impact<br><em>Assessment Report</em></h1>
+  <div class="header-sub">NWEA MAP Mathematics · Fall–Spring · Grades 3–5</div>
+  <div class="header-meta">
+    <div class="header-meta-item">
+      <span class="header-meta-label">Students</span>
+      <span class="header-meta-value">29 enrolled · 28 analyzed</span>
+    </div>
+    <div class="header-meta-item">
+      <span class="header-meta-label">Grades</span>
+      <span class="header-meta-value">3, 4 & 5</span>
+    </div>
+    <div class="header-meta-item">
+      <span class="header-meta-label">Assessment</span>
+      <span class="header-meta-value">NWEA MAP Math</span>
+    </div>
+    <div class="header-meta-item">
+      <span class="header-meta-label">Benchmark</span>
+      <span class="header-meta-value">NWEA 2020 Norms</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO METRICS -->
+  <div class="section-title">Program highlights</div>
+  <div class="hero-metrics">
+    <div class="metric-cell">
+      <div class="metric-label">Avg. Conditional Growth<br>Percentile (CGP)</div>
+      <div class="metric-value teal">82.7</div>
+      <div class="metric-footnote">Median <strong>86.8</strong>. Cohort is growing faster than <strong>4 in 5</strong> students starting at the same RIT nationally.</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-label">Exceeded Expected<br>Growth</div>
+      <div class="metric-value gold">93<sup>%</sup></div>
+      <div class="metric-footnote"><strong>26 of 28</strong> students surpassed their NWEA-projected gain for the year.</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-label">Program Acceleration<br>Ratio</div>
+      <div class="metric-value teal">1.83<sup>×</sup></div>
+      <div class="metric-footnote">Average gain <strong>19.4 RIT pts</strong> vs. conditional expected gain of <strong>10.6 pts</strong>.</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-label">Elite Percentile<br>Retention (≥95th)</div>
+      <div class="metric-value gold">96<sup>%</sup></div>
+      <div class="metric-footnote"><strong>22 of 23</strong> students who entered at ≥95th percentile maintained elite status at spring testing.</div>
+    </div>
+  </div>
+
+  <!-- CGP DISTRIBUTION + GRADE BREAKDOWN -->
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-title">CGP Distribution — All Students (n=28)</div>
+
+      <div class="distribution-row">
+        <div class="dist-label">CGP ≥ 90</div>
+        <div class="dist-bar-wrap">
+          <div class="dist-bar" style="width:0%;background:var(--teal);" data-target="50%" id="bar1">
+            <span class="dist-bar-label">50%</span>
+          </div>
+        </div>
+        <div class="dist-count">14 / 28</div>
+      </div>
+
+      <div class="distribution-row">
+        <div class="dist-label">CGP 75–89</div>
+        <div class="dist-bar-wrap">
+          <div class="dist-bar" style="width:0%;background:#2a8070;" data-target="36%" id="bar2">
+            <span class="dist-bar-label">36%</span>
+          </div>
+        </div>
+        <div class="dist-count">10 / 28</div>
+      </div>
+
+      <div class="distribution-row">
+        <div class="dist-label">CGP 50–74</div>
+        <div class="dist-bar-wrap">
+          <div class="dist-bar" style="width:0%;background:#7ab8ac;" data-target="7%" id="bar3">
+            <span class="dist-bar-label">7%</span>
+          </div>
+        </div>
+        <div class="dist-count">2 / 28</div>
+      </div>
+
+      <div class="distribution-row">
+        <div class="dist-label">CGP &lt; 50</div>
+        <div class="dist-bar-wrap">
+          <div class="dist-bar" style="width:0%;background:var(--rust);" data-target="7%" id="bar4">
+            <span class="dist-bar-label">7%</span>
+          </div>
+        </div>
+        <div class="dist-count">2 / 28</div>
+      </div>
+
+      <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--cream);">
+        <div class="dist-label" style="margin-bottom:12px;font-size:10px;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;">Growth vs. National Peers (same starting RIT)</div>
+        <div style="display:flex;gap:16px;font-size:13px;">
+          <div style="flex:1;background:var(--cream);padding:14px;text-align:center;">
+            <div style="font-family:'DM Serif Display',serif;font-size:30px;color:var(--teal);">86%</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">CGP ≥ 75</div>
+          </div>
+          <div style="flex:1;background:var(--cream);padding:14px;text-align:center;">
+            <div style="font-family:'DM Serif Display',serif;font-size:30px;color:var(--teal);">93%</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">CGP ≥ 50</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Results by Grade Band</div>
+
+      <div class="grade-row">
+        <div class="grade-header">
+          <div class="grade-name">Grade 3</div>
+          <div class="grade-n">N = 12 STUDENTS</div>
+        </div>
+        <div class="grade-stats">
+          <div class="grade-stat">
+            <div class="grade-stat-label">Avg CGP</div>
+            <div class="grade-stat-value teal">85.6</div>
+          </div>
+          <div class="grade-stat">
+            <div class="grade-stat-label">Avg Gain</div>
+            <div class="grade-stat-value">+21.3</div>
+          </div>
+          <div class="grade-stat">
+            <div class="grade-stat-label">CGP ≥ 75</div>
+            <div class="grade-stat-value teal">92%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grade-row">
+        <div class="grade-header">
+          <div class="grade-name">Grade 4</div>
+          <div class="grade-n">N = 14 STUDENTS</div>
+        </div>
+        <div class="grade-stats">
+          <div class="grade-stat">
+            <div class="grade-stat-label">Avg CGP</div>
+            <div class="grade-stat-value teal">84.9</div>
+          </div>
+          <div class="grade-stat">
+            <div class="grade-stat-label">Avg Gain</div>
+            <div class="grade-stat-value">+19.1</div>
+          </div>
+          <div class="grade-stat">
+            <div class="grade-stat-label">CGP ≥ 75</div>
+            <div class="grade-stat-value teal">86%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grade-row">
+        <div class="grade-header">
+          <div class="grade-name">Grade 5</div>
+          <div class="grade-n">N = 2 STUDENTS</div>
+        </div>
+        <div class="grade-stats">
+          <div class="grade-stat">
+            <div class="grade-stat-label">Avg CGP</div>
+            <div class="grade-stat-value" style="color:var(--muted);">49.6</div>
+          </div>
+          <div class="grade-stat">
+            <div class="grade-stat-label">Avg Gain</div>
+            <div class="grade-stat-value">+10.0</div>
+          </div>
+          <div class="grade-stat">
+            <div class="grade-stat-label">CGP ≥ 75</div>
+            <div class="grade-stat-value" style="color:var(--muted);">50%</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding:8px 12px;background:#fdf6e3;font-size:11.5px;color:#8a6a10;line-height:1.5;">
+          ⚠ Small sample (n=2). Results not statistically significant at this grade level.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALLOUT -->
+  <div class="callout">
+    <div class="callout-title">Methodology note — why CGP is the right metric</div>
+    <div class="callout-body">
+      Students in this program begin the year at the <strong>94th–100th national percentile</strong> on average. Conditional Growth Percentile (CGP) answers the precise question boards should care about: given where each student started, how did their growth compare to all students nationally at the same starting point? A CGP of 82.7 means the average student in this cohort grew faster than <strong>82.7% of students with an identical fall RIT score nationwide</strong> — controlling entirely for the statistical regression-to-mean pressure faced by high-starting students. Raw percentile movement is reported separately; flat or slightly declining percentile position at the top of the distribution is normal and does not indicate weak growth.
+    </div>
+  </div>
+
+  <!-- SCATTER: Fall RIT vs CGP -->
+  <div class="scatter-wrap">
+    <div class="scatter-title">
+      <span>Individual Student Growth — Fall RIT vs. Conditional Growth Percentile</span>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:var(--teal);"></span>Grade 3</span>
+        <span><span class="legend-dot" style="background:var(--gold);"></span>Grade 4</span>
+        <span><span class="legend-dot" style="background:var(--rust);"></span>Grade 5</span>
+        <span><span class="legend-dot" style="background:var(--rule);border:1.5px solid var(--muted);"></span>Below expected</span>
+      </div>
+    </div>
+    <svg class="scatter" id="scatterSvg" viewBox="0 0 900 300">
+      <!-- axes -->
+      <line x1="60" y1="260" x2="860" y2="260" stroke="#ccc8be" stroke-width="1"/>
+      <line x1="60" y1="20"  x2="60"  y2="260" stroke="#ccc8be" stroke-width="1"/>
+
+      <!-- y gridlines -->
+      <line x1="60" y1="210" x2="860" y2="210" stroke="#ede9e0" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="160" x2="860" y2="160" stroke="#ede9e0" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="110" x2="860" y2="110" stroke="#ede9e0" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="60" y1="60"  x2="860" y2="60"  stroke="#ede9e0" stroke-width="1" stroke-dasharray="4,4"/>
+
+      <!-- CGP=50 reference line -->
+      <line x1="60" y1="160" x2="860" y2="160" stroke="#c8972a" stroke-width="1.5" stroke-dasharray="6,3" opacity="0.6"/>
+      <text x="864" y="164" font-family="DM Mono,monospace" font-size="9" fill="#c8972a" opacity="0.8">CGP 50</text>
+
+      <!-- y axis labels -->
+      <text x="52" y="264" text-anchor="end" font-family="DM Mono,monospace" font-size="9" fill="#7a7468">0</text>
+      <text x="52" y="214" text-anchor="end" font-family="DM Mono,monospace" font-size="9" fill="#7a7468">25</text>
+      <text x="52" y="164" text-anchor="end" font-family="DM Mono,monospace" font-size="9" fill="#7a7468">50</text>
+      <text x="52" y="114" text-anchor="end" font-family="DM Mono,monospace" font-size="9" fill="#7a7468">75</text>
+      <text x="52" y="64"  text-anchor="end" font-family="DM Mono,monospace" font-size="9" fill="#7a7468">100</text>
+
+      <!-- axis labels -->
+      <text x="460" y="290" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#7a7468" letter-spacing="0.1em">FALL RIT SCORE</text>
+      <text x="16" y="140" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#7a7468" letter-spacing="0.1em" transform="rotate(-90,16,140)">CGP</text>
+
+      <!-- STUDENT DOTS — positioned by fall_rit (x) and cgp (y)
+           x: scale 200–260 → 80–840 (range 760, per point: *760/60)
+           y: scale 0–100 → 260–20 (inverted, range 240) -->
+      <!-- Grade 3 (teal) -->
+      <!-- Aiden   fall=228 cgp=91.9: x=80+28*(760/60)=435, y=260-91.9*2.4=39.4 -->
+      <circle cx="435" cy="40" r="7" fill="#1a6b5a" opacity="0.85"><title>Aiden (G3) | Fall: 228 | CGP: 91.9</title></circle>
+      <!-- Sofia   fall=221 cgp=84.5: x=80+21*(760/60)=346, y=260-84.5*2.4=57.2 -->
+      <circle cx="346" cy="57" r="7" fill="#1a6b5a" opacity="0.85"><title>Sofia (G3) | Fall: 221 | CGP: 84.5</title></circle>
+      <!-- Noah    fall=218 cgp=100: x=80+18*(760/60)=308, y=260-100*2.4=20 -->
+      <circle cx="308" cy="20" r="7" fill="#1a6b5a" opacity="0.85"><title>Noah (G3) | Fall: 218 | CGP: 100.0</title></circle>
+      <!-- Hana    fall=220 cgp=75.2: x=80+20*(760/60)=334, y=260-75.2*2.4=79.5 -->
+      <circle cx="334" cy="80" r="7" fill="#1a6b5a" opacity="0.85"><title>Hana (G3) | Fall: 220 | CGP: 75.2</title></circle>
+      <!-- Chloe   fall=215 cgp=99.7: x=80+15*(760/60)=270, y=20.7 -->
+      <circle cx="270" cy="21" r="7" fill="#1a6b5a" opacity="0.85"><title>Chloe (G3) | Fall: 215 | CGP: 99.7</title></circle>
+      <!-- Anya    fall=209 cgp=99.9: x=80+9*(760/60)=194, y=20.2 -->
+      <circle cx="194" cy="21" r="7" fill="#1a6b5a" opacity="0.85"><title>Anya (G3) | Fall: 209 | CGP: 99.9</title></circle>
+      <!-- Zahra   fall=229 cgp=77.8: x=447, y=73.3 -->
+      <circle cx="447" cy="73" r="7" fill="#1a6b5a" opacity="0.85"><title>Zahra (G3) | Fall: 229 | CGP: 77.8</title></circle>
+      <!-- Oliver  fall=223 cgp=99.0: x=359, y=22.4 -->
+      <circle cx="359" cy="22" r="7" fill="#1a6b5a" opacity="0.85"><title>Oliver (G3) | Fall: 223 | CGP: 99.0</title></circle>
+      <!-- Fatima  fall=219 cgp=87.6: x=320, y=49.8 -->
+      <circle cx="320" cy="50" r="7" fill="#1a6b5a" opacity="0.85"><title>Fatima (G3) | Fall: 219 | CGP: 87.6</title></circle>
+      <!-- Julian  fall=233 cgp=99.9: x=498, y=20.2 -->
+      <circle cx="498" cy="21" r="7" fill="#1a6b5a" opacity="0.85"><title>Julian (G3) | Fall: 233 | CGP: 99.9</title></circle>
+      <!-- Amira   fall=234 cgp=26.2: x=510, y=197.1 -->
+      <circle cx="510" cy="197" r="7" fill="#1a6b5a" opacity="0.5" stroke="#1a6b5a" stroke-width="1.5" fill-opacity="0.2"><title>Amira (G3) | Fall: 234 | CGP: 26.2 ↓below expected</title></circle>
+      <!-- Nia     fall=211 cgp=86.0: x=218, y=53.6 -->
+      <circle cx="218" cy="54" r="7" fill="#1a6b5a" opacity="0.85"><title>Nia (G3) | Fall: 211 | CGP: 86.0</title></circle>
+
+      <!-- Grade 4 (gold) -->
+      <!-- Priya   fall=233 cgp=84.6: x=498, y=57 -->
+      <circle cx="498" cy="57" r="7" fill="#c8972a" opacity="0.85"><title>Priya (G4) | Fall: 233 | CGP: 84.6</title></circle>
+      <!-- Elijah  fall=230 cgp=52.2: x=460, y=134.7 -->
+      <circle cx="460" cy="135" r="7" fill="#c8972a" opacity="0.85"><title>Elijah (G4) | Fall: 230 | CGP: 52.2</title></circle>
+      <!-- Mateo   fall=237 cgp=95.2: x=549, y=31.5 -->
+      <circle cx="549" cy="32" r="7" fill="#c8972a" opacity="0.85"><title>Mateo (G4) | Fall: 237 | CGP: 95.2</title></circle>
+      <!-- Leila   fall=243 cgp=65.4: x=625, y=103 -->
+      <circle cx="625" cy="103" r="7" fill="#c8972a" opacity="0.85"><title>Leila (G4) | Fall: 243 | CGP: 65.4</title></circle>
+      <!-- Amina   fall=232 cgp=84.6: x=486, y=57 -->
+      <circle cx="486" cy="62" r="7" fill="#c8972a" opacity="0.85"><title>Amina (G4) | Fall: 232 | CGP: 84.6</title></circle>
+      <!-- Lucas   fall=223 cgp=75.3: x=359, y=79.3 -->
+      <circle cx="359" cy="79" r="7" fill="#c8972a" opacity="0.85"><title>Lucas (G4) | Fall: 223 | CGP: 75.3</title></circle>
+      <!-- Rohan   fall=220 cgp=99.9: x=321, y=20 -->
+      <circle cx="321" cy="21" r="7" fill="#c8972a" opacity="0.85"><title>Rohan (G4) | Fall: 220 | CGP: 99.9</title></circle>
+      <!-- Maya    fall=226 cgp=75.5: x=397, y=79 -->
+      <circle cx="397" cy="79" r="7" fill="#c8972a" opacity="0.85"><title>Maya (G4) | Fall: 226 | CGP: 75.5</title></circle>
+      <!-- Diego   fall=233 cgp=75.8: x=498, y=78 -->
+      <circle cx="512" cy="78" r="7" fill="#c8972a" opacity="0.85"><title>Diego (G4) | Fall: 233 | CGP: 75.8</title></circle>
+      <!-- Keiko   fall=237 cgp=98.4: x=549, y=24.2 -->
+      <circle cx="561" cy="24" r="7" fill="#c8972a" opacity="0.85"><title>Keiko (G4) | Fall: 237 | CGP: 98.4</title></circle>
+      <!-- Jonah   fall=236 cgp=88.2: x=537, y=47.8 -->
+      <circle cx="537" cy="48" r="7" fill="#c8972a" opacity="0.85"><title>Jonah (G4) | Fall: 236 | CGP: 88.2</title></circle>
+      <!-- Tristan fall=222 cgp=97.5: x=346, y=26 -->
+      <circle cx="346" cy="26" r="7" fill="#c8972a" opacity="0.85"><title>Tristan (G4) | Fall: 222 | CGP: 97.5</title></circle>
+      <!-- Lila    fall=222 cgp=97.5 (offset) -->
+      <circle cx="358" cy="26" r="7" fill="#c8972a" opacity="0.85"><title>Lila (G4) | Fall: 222 | CGP: 97.5</title></circle>
+      <!-- Gabriel fall=229 cgp=98.9: x=447, y=23 -->
+      <circle cx="447" cy="23" r="7" fill="#c8972a" opacity="0.85"><title>Gabriel (G4) | Fall: 229 | CGP: 98.9</title></circle>
+
+      <!-- Grade 5 (rust) -->
+      <!-- Mei    fall=256 cgp=81.3: x=80+56*(760/60)=789, y=65.1 -->
+      <circle cx="789" cy="65" r="7" fill="#b84230" opacity="0.85"><title>Mei (G5) | Fall: 256 | CGP: 81.3</title></circle>
+      <!-- Isaiah fall=241 cgp=17.9: x=601, y=217 -->
+      <circle cx="601" cy="217" r="7" fill="#b84230" opacity="0.5" stroke="#b84230" stroke-width="1.5" fill-opacity="0.2"><title>Isaiah (G5) | Fall: 241 | CGP: 17.9 ↓below expected</title></circle>
+
+    </svg>
+  </div>
+
+  <!-- STUDENT TABLE -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <div class="table-title">Student-Level Detail</div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterTable('all', this)">All</button>
+        <button class="filter-tab" onclick="filterTable('3', this)">Grade 3</button>
+        <button class="filter-tab" onclick="filterTable('4', this)">Grade 4</button>
+        <button class="filter-tab" onclick="filterTable('5', this)">Grade 5</button>
+      </div>
+    </div>
+    <table id="studentTable">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Grade</th>
+          <th>Fall RIT</th>
+          <th>Spring RIT</th>
+          <th>Actual Gain</th>
+          <th>Expected Gain</th>
+          <th>vs. Expected</th>
+          <th>Fall %ile</th>
+          <th>Spring %ile</th>
+          <th>CGP</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-text">Growth benchmarked against NWEA 2020 conditional norms · Math · Fall → Spring</div>
+  <div class="footer-text">CGP = Conditional Growth Percentile · Produced 2025</div>
+</footer>
+
+<script>
+const students = [
+  {name:"Aiden",grade:3,fall:228,spring:247,gain:19,expected:10.30,vsExp:8.70,fallP:99.8,springP:99.9,cgp:91.9,exceeded:true},
+  {name:"Priya",grade:4,fall:233,spring:250,gain:17,expected:10.63,vsExp:6.37,fallP:99.0,springP:99.4,cgp:84.6,exceeded:true},
+  {name:"Elijah",grade:4,fall:230,spring:241,gain:11,expected:10.66,vsExp:0.34,fallP:98.3,springP:97.4,cgp:52.2,exceeded:true},
+  {name:"Sofia",grade:3,fall:221,spring:238,gain:17,expected:10.71,vsExp:6.29,fallP:99.2,springP:99.6,cgp:84.5,exceeded:true},
+  {name:"Mei",grade:5,fall:256,spring:272,gain:16,expected:10.20,vsExp:5.80,fallP:99.9,springP:99.9,cgp:81.3,exceeded:true},
+  {name:"Mateo",grade:4,fall:237,spring:258,gain:21,expected:10.59,vsExp:10.41,fallP:99.5,springP:99.9,cgp:95.2,exceeded:true},
+  {name:"Leila",grade:4,fall:243,spring:256,gain:13,expected:10.53,vsExp:2.47,fallP:99.9,springP:99.8,cgp:65.4,exceeded:true},
+  {name:"Noah",grade:3,fall:218,spring:253,gain:35,expected:10.88,vsExp:24.12,fallP:98.6,springP:100.0,cgp:100.0,exceeded:true},
+  {name:"Amina",grade:4,fall:232,spring:249,gain:17,expected:10.64,vsExp:6.36,fallP:98.8,springP:99.3,cgp:84.6,exceeded:true},
+  {name:"Lucas",grade:4,fall:223,spring:238,gain:15,expected:10.73,vsExp:4.27,fallP:94.8,springP:96.0,cgp:75.3,exceeded:true},
+  {name:"Hana",grade:3,fall:220,spring:235,gain:15,expected:10.76,vsExp:4.24,fallP:99.0,springP:99.1,cgp:75.2,exceeded:true},
+  {name:"Isaiah",grade:5,fall:241,spring:245,gain:4,expected:10.01,vsExp:-6.01,fallP:98.2,springP:94.2,cgp:17.9,exceeded:false},
+  {name:"Chloe",grade:3,fall:215,spring:243,gain:28,expected:11.06,vsExp:16.94,fallP:97.6,springP:99.9,cgp:99.7,exceeded:true},
+  {name:"Rohan",grade:4,fall:220,spring:250,gain:30,expected:10.76,vsExp:19.24,fallP:92.2,springP:99.4,cgp:99.9,exceeded:true},
+  {name:"Maya",grade:4,fall:226,spring:241,gain:15,expected:10.70,vsExp:4.30,fallP:96.7,springP:97.4,cgp:75.5,exceeded:true},
+  {name:"Diego",grade:4,fall:233,spring:248,gain:15,expected:10.63,vsExp:4.37,fallP:99.0,springP:99.1,cgp:75.8,exceeded:true},
+  {name:"Anya",grade:3,fall:209,spring:240,gain:31,expected:11.40,vsExp:19.60,fallP:93.7,springP:99.7,cgp:99.9,exceeded:true},
+  {name:"Zahra",grade:3,fall:229,spring:244,gain:15,expected:10.24,vsExp:4.76,fallP:99.9,springP:99.9,cgp:77.8,exceeded:true},
+  {name:"Oliver",grade:3,fall:223,spring:248,gain:25,expected:10.59,vsExp:14.41,fallP:99.5,springP:100.0,cgp:99.0,exceeded:true},
+  {name:"Keiko",grade:4,fall:237,spring:261,gain:24,expected:10.59,vsExp:13.41,fallP:99.5,springP:99.9,cgp:98.4,exceeded:true},
+  {name:"Jonah",grade:4,fall:236,spring:254,gain:18,expected:10.60,vsExp:7.40,fallP:99.4,springP:99.7,cgp:88.2,exceeded:true},
+  {name:"Fatima",grade:3,fall:219,spring:237,gain:18,expected:10.82,vsExp:7.18,fallP:98.8,springP:99.5,cgp:87.6,exceeded:true},
+  {name:"Tristan",grade:4,fall:222,spring:245,gain:23,expected:10.74,vsExp:12.26,fallP:94.1,springP:98.6,cgp:97.5,exceeded:true},
+  {name:"Lila",grade:4,fall:222,spring:245,gain:23,expected:10.74,vsExp:12.26,fallP:94.1,springP:98.6,cgp:97.5,exceeded:true},
+  {name:"Julian",grade:3,fall:233,spring:262,gain:29,expected:10.01,vsExp:18.99,fallP:100.0,springP:100.0,cgp:99.9,exceeded:true},
+  {name:"Amira",grade:3,fall:234,spring:240,gain:6,expected:9.95,vsExp:-3.95,fallP:100.0,springP:99.7,cgp:26.2,exceeded:false},
+  {name:"Gabriel",grade:4,fall:229,spring:254,gain:25,expected:10.67,vsExp:14.33,fallP:98.0,springP:99.7,cgp:98.9,exceeded:true},
+  {name:"Nia",grade:3,fall:211,spring:229,gain:18,expected:11.29,vsExp:6.71,fallP:95.3,springP:97.6,cgp:86.0,exceeded:true},
+];
+
+function cgpClass(cgp) {
+  if (cgp >= 75) return 'cgp-high';
+  if (cgp >= 50) return 'cgp-mid';
+  return 'cgp-low';
+}
+
+function renderTable(filter) {
+  const body = document.getElementById('tableBody');
+  const filtered = filter === 'all' ? students : students.filter(s => s.grade == filter);
+  // Sort by CGP descending
+  const sorted = [...filtered].sort((a,b) => b.cgp - a.cgp);
+  body.innerHTML = sorted.map(s => {
+    const pChange = (s.springP - s.fallP).toFixed(1);
+    const pArrow = pChange >= 0 ? `<span class="pctile-arrow" style="color:var(--teal)">▲</span>` : `<span class="pctile-arrow" style="color:var(--rust)">▼</span>`;
+    const vsColor = s.vsExp >= 0 ? 'gain-positive' : 'gain-neutral';
+    const vsSign = s.vsExp >= 0 ? '+' : '';
+    return `<tr data-grade="${s.grade}">
+      <td>${s.name}</td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);">G${s.grade}</span></td>
+      <td style="font-family:'DM Mono',monospace;">${s.fall}</td>
+      <td style="font-family:'DM Mono',monospace;">${s.spring}</td>
+      <td style="font-family:'DM Mono',monospace;" class="gain-positive">+${s.gain}</td>
+      <td style="font-family:'DM Mono',monospace;color:var(--muted);">${s.expected.toFixed(1)}</td>
+      <td style="font-family:'DM Mono',monospace;" class="${vsColor}">${vsSign}${s.vsExp.toFixed(1)}</td>
+      <td style="font-family:'DM Mono',monospace;">${s.fallP.toFixed(1)}</td>
+      <td style="font-family:'DM Mono',monospace;">${s.springP.toFixed(1)}${pArrow}</td>
+      <td><span class="cgp-pill ${cgpClass(s.cgp)}">${s.cgp.toFixed(1)}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTable(grade, btn) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable(grade);
+}
+
+renderTable('all');
+
+// Animate bars on load
+setTimeout(() => {
+  document.querySelectorAll('.dist-bar').forEach(bar => {
+    bar.style.width = bar.dataset.target;
+  });
+}, 400);
+</script>
+</body>
+</html>
