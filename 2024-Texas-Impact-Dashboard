@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NMS · 2024 TX Cohort Impact Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --charcoal:  #292C35;
+    --charcoal2: #1E2129;
+    --charcoal3: #32363F;
+    --gold:      #FFB600;
+    --gold-pale: rgba(255,182,0,0.12);
+    --white:     #FFFFFF;
+    --offwhite:  #F5F3EE;
+    --muted:     #9096A4;
+    --green:     #3CC97A;
+    --red:       #FF5757;
+    --blue:      #6EB5FF;
+    --border:    rgba(255,182,0,0.15);
+    --border2:   rgba(255,255,255,0.07);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--charcoal);color:var(--white);font-family:'Barlow',sans-serif;font-size:14px;min-height:100vh}
+
+  header{
+    background:var(--charcoal2);border-bottom:3px solid var(--gold);
+    padding:18px 40px;display:flex;align-items:center;gap:16px;
+    position:sticky;top:0;z-index:100;
+  }
+  .logo-mark{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;width:36px;height:36px}
+  .logo-mark span{background:var(--gold);display:block}
+  .logo-mark span:nth-child(1){border-radius:50% 3px 3px 3px}
+  .logo-mark span:nth-child(2){border-radius:3px 50% 3px 3px}
+  .logo-mark span:nth-child(3){border-radius:3px 3px 3px 50%}
+  .logo-mark span:nth-child(4){border-radius:3px 3px 50% 3px}
+  header h1{font-family:'Barlow Condensed',sans-serif;font-size:23px;font-weight:800;color:var(--white)}
+  header h1 em{color:var(--gold);font-style:normal}
+  .header-pill{margin-left:auto;background:var(--gold);color:var(--charcoal2);padding:5px 16px;border-radius:4px;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+
+  main{padding:32px 40px 60px;max-width:1400px;margin:0 auto}
+
+  .section-label{font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+  .kpi-card{background:var(--charcoal3);border:1px solid var(--border2);border-top:3px solid var(--gold);border-radius:8px;padding:22px 20px 18px;transition:transform .18s,box-shadow .18s}
+  .kpi-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+  .kpi-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .kpi-value{font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;color:var(--gold);line-height:1;margin-bottom:6px}
+  .kpi-value sup{font-size:24px;vertical-align:super}
+  .kpi-label{font-size:13px;font-weight:700;color:var(--white);margin-bottom:8px;line-height:1.3}
+  .kpi-sub{font-size:12px;color:var(--muted);line-height:1.55}
+  .kpi-sub strong{color:var(--offwhite)}
+
+  .card{background:var(--charcoal3);border:1px solid var(--border2);border-radius:8px;padding:22px}
+  .card-title{font-size:14px;font-weight:700;color:var(--white);margin-bottom:3px}
+  .card-sub{font-size:11px;color:var(--muted);margin-bottom:16px;line-height:1.4}
+
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .row-full{margin-bottom:16px}
+
+  .grade-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .grade-table th{text-align:left;padding:7px 10px;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+  .grade-table td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--white)}
+  .grade-table tr:last-child td{border-bottom:none}
+  .grade-table tr:hover td{background:var(--gold-pale)}
+  .badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700}
+  .bg{background:rgba(60,201,122,.18);color:#3CC97A}
+  .by{background:rgba(255,182,0,.18);color:var(--gold)}
+  .br{background:rgba(255,87,87,.18);color:#FF5757}
+
+  .legend-row{display:flex;gap:18px;margin-bottom:12px;flex-wrap:wrap}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+  .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+  .filter-bar{display:flex;gap:8px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+  .filter-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-right:4px}
+  .filter-btn{background:transparent;border:1px solid var(--border2);color:var(--muted);padding:5px 16px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
+  .filter-btn:hover{border-color:var(--gold);color:var(--gold)}
+  .filter-btn.active{background:var(--gold);color:var(--charcoal2);border-color:var(--gold)}
+
+  .student-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .student-table th{text-align:left;padding:8px 11px;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
+  .student-table td{padding:8px 11px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--white)}
+  .student-table tr:last-child td{border-bottom:none}
+  .student-table tr:hover td{background:var(--gold-pale)}
+  .cgp-wrap{display:flex;align-items:center;gap:8px}
+  .cgp-bg{background:rgba(255,255,255,.08);border-radius:3px;height:5px;width:72px;overflow:hidden}
+  .cgp-fill{height:100%;border-radius:3px}
+  .chk{color:var(--green);font-weight:700}
+  .xmark{color:var(--red);font-weight:700}
+  .na{color:var(--muted);font-style:italic}
+
+  footer{text-align:center;font-size:11px;color:var(--muted);padding:20px 40px;border-top:1px solid var(--border2);margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark"><span></span><span></span><span></span><span></span></div>
+  <h1>National Math Stars &nbsp;·&nbsp; <em>2024 Texas Cohort Impact</em></h1>
+  <div class="header-pill">Fall → Spring</div>
+</header>
+
+<main>
+
+  <div class="section-label">Program Impact at a Glance</div>
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-eyebrow">Growth vs. Peers</div>
+      <div class="kpi-value">82.7<sup>th</sup></div>
+      <div class="kpi-label">Conditional Growth Percentile</div>
+      <div class="kpi-sub">The typical NMS student outgrew <strong>83% of students nationally who started the year at the same score level.</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-eyebrow">Students Beating Expectations</div>
+      <div class="kpi-value">93%</div>
+      <div class="kpi-label">Exceeded Expected Growth</div>
+      <div class="kpi-sub"><strong>26 of 28 students</strong> surpassed the growth predicted for a student starting at their exact score.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-eyebrow">How Much Faster</div>
+      <div class="kpi-value">1.83<sup>×</sup></div>
+      <div class="kpi-label">Program Acceleration Ratio</div>
+      <div class="kpi-sub">NMS students gained <strong>19.4 RIT points</strong> on average — nearly double the 10.6 points expected for matched peers.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-eyebrow">No Regression to the Mean</div>
+      <div class="kpi-value">96%</div>
+      <div class="kpi-label">Elite Percentile Retention ≥ 95<sup>th</sup></div>
+      <div class="kpi-sub"><strong>22 of 23 students</strong> at the 95th+ percentile in fall held that standing by spring.</div>
+    </div>
+  </div>
+
+  <div class="section-label">Growth Analysis</div>
+  <div class="row-3">
+    <div class="card">
+      <div class="card-title">CGP Distribution</div>
+      <div class="card-sub">How students rank against peers who started the year at the same score</div>
+      <div style="position:relative;height:200px"><canvas id="cgpDistChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Grade-Level: Actual vs. Expected Gain</div>
+      <div class="card-sub">Average RIT point gain by grade, compared to national expectation</div>
+      <div style="position:relative;height:200px"><canvas id="gradeChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Grade Summary</div>
+      <div class="card-sub">Key metrics by cohort grade</div>
+      <table class="grade-table">
+        <thead><tr><th>Grade</th><th>n</th><th>Avg CGP</th><th>% CGP ≥75</th><th>Avg Gain</th><th>Exp.</th></tr></thead>
+        <tbody id="gradeSummaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="card">
+      <div class="card-title">Actual vs. Expected Gain — Individual Students</div>
+      <div class="card-sub">Points above the dashed line exceeded national expectations for their starting score. Hover for details.</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:#3CC97A"></div>Grade 3</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#FFB600"></div>Grade 4</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#6EB5FF"></div>Grade 5</div>
+      </div>
+      <div style="position:relative;height:280px"><canvas id="scatterChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Fall → Spring Percentile Trajectory</div>
+      <div class="card-sub">Each line tracks one student from fall to spring. Lines going up show percentile gains; flat lines show elite-level maintenance. Hover dots for details.</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:#3CC97A"></div>Grade 3</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#FFB600"></div>Grade 4</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#6EB5FF"></div>Grade 5</div>
+      </div>
+      <canvas id="slopeCanvas" style="display:block;width:100%;height:290px"></canvas>
+    </div>
+  </div>
+
+  <div class="row-full">
+    <div class="card">
+      <div class="card-title">Do High-Starting Students Grow Just as Fast? — CGP vs. Fall Percentile</div>
+      <div class="card-sub">Each dot is a student. A flat or upward distribution across the x-axis confirms the program accelerates students at all starting levels — not just those with more room to grow. Points above the gold line grew faster than their matched national peers.</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:#3CC97A"></div>Grade 3</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#FFB600"></div>Grade 4</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#6EB5FF"></div>Grade 5</div>
+      </div>
+      <div style="position:relative;height:280px"><canvas id="cgpVsFallChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-label">Student Detail</div>
+  <div class="card">
+    <div class="filter-bar">
+      <span class="filter-label">Filter by Grade:</span>
+      <button class="filter-btn active" onclick="filterGrade('all',this)">All Students</button>
+      <button class="filter-btn" onclick="filterGrade(3,this)">Grade 3</button>
+      <button class="filter-btn" onclick="filterGrade(4,this)">Grade 4</button>
+      <button class="filter-btn" onclick="filterGrade(5,this)">Grade 5</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="student-table">
+        <thead><tr>
+          <th>Student</th><th>Gr</th><th>Fall RIT</th><th>Spring RIT</th>
+          <th>Actual Gain</th><th>Expected</th><th>Accel. Ratio</th>
+          <th>Fall Pctile</th><th>Spring Pctile</th><th>Δ Pctile</th>
+          <th>CGP</th><th>≥ Expected?</th><th>≥95th Held?</th>
+        </tr></thead>
+        <tbody id="studentTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+<footer>National Math Stars · 2024 Texas Cohort · NWEA MAP Growth Assessment · Fall–Spring Academic Year</footer>
+
+<!-- Hover tooltip -->
+<div id="tt" style="position:fixed;background:#1E2129;border:1px solid #FFB600;border-radius:6px;padding:8px 12px;font-size:12px;color:#fff;pointer-events:none;opacity:0;transition:opacity .12s;z-index:9999;font-family:Barlow,sans-serif;line-height:1.6"></div>
+
+<script>
+const students = [
+  {name:"Aiden",   g:3, fall:228, spr:247, ag:19.0, eg:10.3, ar:1.85, fp:99.8, sp:99.9, dp:0.1,  cgp:91.9, ex:1, ret:1},
+  {name:"Priya",   g:4, fall:233, spr:250, ag:17.0, eg:10.6, ar:1.60, fp:99.0, sp:99.4, dp:0.4,  cgp:84.6, ex:1, ret:1},
+  {name:"Elijah",  g:4, fall:230, spr:241, ag:11.0, eg:10.7, ar:1.03, fp:98.3, sp:97.4, dp:-0.9, cgp:52.2, ex:1, ret:1},
+  {name:"Sofia",   g:3, fall:221, spr:238, ag:17.0, eg:10.7, ar:1.59, fp:99.2, sp:99.6, dp:0.4,  cgp:84.5, ex:1, ret:1},
+  {name:"Mei",     g:5, fall:256, spr:272, ag:16.0, eg:10.2, ar:1.57, fp:99.9, sp:99.9, dp:0.0,  cgp:81.3, ex:1, ret:1},
+  {name:"Mateo",   g:4, fall:237, spr:258, ag:21.0, eg:10.6, ar:1.98, fp:99.5, sp:99.9, dp:0.4,  cgp:95.2, ex:1, ret:1},
+  {name:"Leila",   g:4, fall:243, spr:256, ag:13.0, eg:10.5, ar:1.23, fp:99.9, sp:99.8, dp:-0.1, cgp:65.4, ex:1, ret:1},
+  {name:"Noah",    g:3, fall:218, spr:253, ag:35.0, eg:10.9, ar:3.22, fp:98.6, sp:100.0,dp:1.4,  cgp:100.0,ex:1, ret:1},
+  {name:"Amina",   g:4, fall:232, spr:249, ag:17.0, eg:10.6, ar:1.60, fp:98.8, sp:99.3, dp:0.5,  cgp:84.6, ex:1, ret:1},
+  {name:"Lucas",   g:4, fall:223, spr:238, ag:15.0, eg:10.7, ar:1.40, fp:94.8, sp:96.0, dp:1.1,  cgp:75.3, ex:1, ret:0},
+  {name:"Hana",    g:3, fall:220, spr:235, ag:15.0, eg:10.8, ar:1.39, fp:99.0, sp:99.1, dp:0.1,  cgp:75.2, ex:1, ret:1},
+  {name:"Isaiah",  g:5, fall:241, spr:245, ag:4.0,  eg:10.0, ar:0.40, fp:98.2, sp:94.2, dp:-4.1, cgp:17.9, ex:0, ret:0},
+  {name:"Chloe",   g:3, fall:215, spr:243, ag:28.0, eg:11.1, ar:2.53, fp:97.6, sp:99.9, dp:2.3,  cgp:99.7, ex:1, ret:1},
+  {name:"Rohan",   g:4, fall:220, spr:250, ag:30.0, eg:10.8, ar:2.79, fp:92.2, sp:99.4, dp:7.2,  cgp:99.9, ex:1, ret:0},
+  {name:"Maya",    g:4, fall:226, spr:241, ag:15.0, eg:10.7, ar:1.40, fp:96.7, sp:97.4, dp:0.7,  cgp:75.5, ex:1, ret:1},
+  {name:"Diego",   g:4, fall:233, spr:248, ag:15.0, eg:10.6, ar:1.41, fp:99.0, sp:99.1, dp:0.2,  cgp:75.8, ex:1, ret:1},
+  {name:"Anya",    g:3, fall:209, spr:240, ag:31.0, eg:11.4, ar:2.72, fp:93.7, sp:99.7, dp:6.1,  cgp:99.9, ex:1, ret:0},
+  {name:"Carter",  g:4, fall:null,spr:239, ag:null, eg:null, ar:null, fp:null, sp:96.5, dp:null,  cgp:null, ex:1, ret:1},
+  {name:"Zahra",   g:3, fall:229, spr:244, ag:15.0, eg:10.2, ar:1.46, fp:99.9, sp:99.9, dp:0.0,  cgp:77.8, ex:1, ret:1},
+  {name:"Oliver",  g:3, fall:223, spr:248, ag:25.0, eg:10.6, ar:2.36, fp:99.5, sp:100.0,dp:0.5,  cgp:99.0, ex:1, ret:1},
+  {name:"Keiko",   g:4, fall:237, spr:261, ag:24.0, eg:10.6, ar:2.27, fp:99.5, sp:99.9, dp:0.4,  cgp:98.4, ex:1, ret:1},
+  {name:"Jonah",   g:4, fall:236, spr:254, ag:18.0, eg:10.6, ar:1.70, fp:99.4, sp:99.7, dp:0.3,  cgp:88.2, ex:1, ret:1},
+  {name:"Fatima",  g:3, fall:219, spr:237, ag:18.0, eg:10.8, ar:1.66, fp:98.8, sp:99.5, dp:0.7,  cgp:87.6, ex:1, ret:1},
+  {name:"Tristan", g:4, fall:222, spr:245, ag:23.0, eg:10.7, ar:2.14, fp:94.1, sp:98.6, dp:4.5,  cgp:97.5, ex:1, ret:0},
+  {name:"Lila",    g:4, fall:222, spr:245, ag:23.0, eg:10.7, ar:2.14, fp:94.1, sp:98.6, dp:4.5,  cgp:97.5, ex:1, ret:0},
+  {name:"Julian",  g:3, fall:233, spr:262, ag:29.0, eg:10.0, ar:2.90, fp:100.0,sp:100.0,dp:0.0,  cgp:99.9, ex:1, ret:1},
+  {name:"Amira",   g:3, fall:234, spr:240, ag:6.0,  eg:9.9,  ar:0.60, fp:100.0,sp:99.7, dp:-0.2, cgp:26.2, ex:0, ret:1},
+  {name:"Gabriel", g:4, fall:229, spr:254, ag:25.0, eg:10.7, ar:2.34, fp:98.0, sp:99.7, dp:1.8,  cgp:98.9, ex:1, ret:1},
+  {name:"Nia",     g:3, fall:211, spr:229, ag:18.0, eg:11.3, ar:1.59, fp:95.3, sp:97.6, dp:2.3,  cgp:86.0, ex:1, ret:1},
+];
+
+const gradeData = [
+  {g:3, n:12, avgCGP:86, avgExp:11, avgAct:21, pct75:92},
+  {g:4, n:14, avgCGP:85, avgExp:11, avgAct:19, pct75:86},
+  {g:5, n:2,  avgCGP:50, avgExp:10, avgAct:10, pct75:50},
+];
+
+const GOLD='#FFB600', MUTED='#9096A4', WHITE='#FFFFFF', CH2='#1E2129';
+const GREEN='#3CC97A', BLUE='#6EB5FF', RED='#FF5757';
+const gc = {3:GREEN, 4:GOLD, 5:BLUE};
+const tt = {backgroundColor:CH2, borderColor:GOLD, borderWidth:1, titleColor:GOLD, bodyColor:WHITE, padding:10, cornerRadius:6};
+
+Chart.defaults.color = MUTED;
+Chart.defaults.font.family = 'Barlow';
+Chart.defaults.font.size = 11;
+
+// CGP Distribution
+new Chart('cgpDistChart',{type:'bar',data:{
+  labels:['≥ 90','75–89','50–74','< 50'],
+  datasets:[{data:[12,12,2,2],backgroundColor:['rgba(255,182,0,1)','rgba(255,182,0,.72)','rgba(255,182,0,.42)','rgba(255,182,0,.2)'],borderWidth:0,borderRadius:4}]
+},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>` ${c.raw} students`}}},scales:{x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:MUTED},max:14,title:{display:true,text:'# of Students',color:MUTED,font:{size:10}}},y:{grid:{display:false},ticks:{color:WHITE,font:{size:12,weight:'700'}}}}}});
+
+// Grade Bar
+new Chart('gradeChart',{type:'bar',data:{
+  labels:['Grade 3','Grade 4','Grade 5'],
+  datasets:[
+    {label:'Actual Gain',data:[21,19,10],backgroundColor:GOLD,borderRadius:4,borderWidth:0},
+    {label:'Expected Gain',data:[11,11,10],backgroundColor:'rgba(255,255,255,.15)',borderRadius:4,borderWidth:0}
+  ]
+},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:MUTED,font:{size:11},boxWidth:12,padding:12}},tooltip:{...tt}},scales:{x:{grid:{display:false},ticks:{color:WHITE,font:{weight:'700'}}},y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:MUTED},title:{display:true,text:'RIT Points',color:MUTED,font:{size:10}}}}}});
+
+// Grade Summary Table
+document.getElementById('gradeSummaryBody').innerHTML = gradeData.map(g=>{
+  const cc=g.avgCGP>=80?'bg':g.avgCGP>=60?'by':'br';
+  const pc=g.pct75>=85?'bg':g.pct75>=60?'by':'br';
+  const nStr=g.n<5?`<span style="color:var(--muted)" title="Small sample — interpret with caution">${g.n} ⚠</span>`:g.n;
+  return `<tr><td><strong>Grade ${g.g}</strong></td><td>${nStr}</td><td><span class="badge ${cc}">${g.avgCGP}</span></td><td><span class="badge ${pc}">${g.pct75}%</span></td><td style="color:var(--gold);font-weight:700">+${g.avgAct}</td><td style="color:var(--muted)">+${g.avgExp}</td></tr>`;
+}).join('');
+
+// Scatter: Actual vs Expected
+new Chart('scatterChart',{type:'scatter',
+  data:{datasets:[3,4,5].map(grade=>({label:`Grade ${grade}`,data:students.filter(s=>s.g===grade&&s.ag!==null).map(s=>({x:s.eg,y:s.ag,name:s.name,cgp:s.cgp,ar:s.ar})),backgroundColor:gc[grade]+'CC',pointRadius:7,pointHoverRadius:11}))},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:MUTED,font:{size:11},boxWidth:12,padding:12}},tooltip:{...tt,callbacks:{label:c=>{const d=c.raw;returns=[`${d.name}`,`Actual: +${d.y}   Expected: +${d.x}`,`CGP: ${d.cgp!=null?d.cgp.toFixed(1)+'th':'—'}`,`Accel: ${d.ar!=null?d.ar.toFixed(2)+'×':'—'}`];return returns;}}}},scales:{x:{min:9,max:13,grid:{color:'rgba(255,255,255,.05)'},ticks:{color:MUTED},title:{display:true,text:'Expected RIT Gain',color:MUTED,font:{size:11}}},y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:MUTED},title:{display:true,text:'Actual RIT Gain',color:MUTED,font:{size:11}}}}},
+  plugins:[{id:'rl',afterDraw(ch){const{ctx,scales:{x,y}}=ch;const x1=x.getPixelForValue(9),y1=y.getPixelForValue(9),x2=x.getPixelForValue(13),y2=y.getPixelForValue(13);ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.25)';ctx.font='10px Barlow';ctx.fillText('Expected = Actual',x2-118,y2+14);ctx.restore();}}]
+});
+
+// CGP vs Fall Percentile
+new Chart('cgpVsFallChart',{type:'scatter',
+  data:{datasets:[3,4,5].map(grade=>({label:`Grade ${grade}`,data:students.filter(s=>s.g===grade&&s.cgp!==null&&s.fp!==null).map(s=>({x:s.fp,y:s.cgp,name:s.name,ag:s.ag,eg:s.eg})),backgroundColor:gc[grade]+'CC',pointRadius:7,pointHoverRadius:11}))},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:MUTED,font:{size:11},boxWidth:12,padding:12}},tooltip:{...tt,callbacks:{label:c=>{const d=c.raw;return [`${d.name}`,`Fall Percentile: ${d.x}th`,`CGP: ${d.y.toFixed(1)}th`,`Gain: +${d.ag} vs. +${d.eg} expected`];}}}},scales:{x:{min:88,max:101,grid:{color:'rgba(255,255,255,.05)'},ticks:{color:MUTED,callback:v=>v+'th'},title:{display:true,text:'Fall Percentile',color:MUTED,font:{size:11}}},y:{min:0,max:105,grid:{color:'rgba(255,255,255,.05)'},ticks:{color:MUTED,callback:v=>v+'th'},title:{display:true,text:'Conditional Growth Percentile (CGP)',color:MUTED,font:{size:11}}}}},
+  plugins:[{id:'cgp50',afterDraw(ch){const{ctx,chartArea:{left,right},scales:{y}}=ch;const yp=y.getPixelForValue(50);ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(255,182,0,.4)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(left,yp);ctx.lineTo(right,yp);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,182,0,.5)';ctx.font='10px Barlow';ctx.fillText('50th CGP — grows same as matched peers nationally',left+6,yp-6);ctx.restore();}}]
+});
+
+// ── SLOPE CHART ───────────────────────────────────────────────────────────────
+const slopeValid = students.filter(s=>s.fp!==null&&s.sp!==null);
+
+function drawSlope(){
+  const canvas=document.getElementById('slopeCanvas');
+  if(!canvas)return;
+  const dpr=window.devicePixelRatio||1;
+  const W=canvas.offsetWidth, H=290;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+
+  const PL=54,PR=54,PT=24,PB=36;
+  const cW=W-PL-PR, cH=H-PT-PB;
+  const minP=89.5, maxP=100.6;
+
+  ctx.fillStyle='#32363F';
+  ctx.fillRect(0,0,W,H);
+
+  function yP(p){return PT+cH-((Math.min(p,100.4)-minP)/(maxP-minP))*cH}
+
+  // Grid lines
+  [90,95,99,100].forEach(p=>{
+    const yp=yP(p);
+    ctx.setLineDash([3,5]);
+    ctx.strokeStyle='rgba(255,255,255,.1)';
+    ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(PL,yp);ctx.lineTo(PL+cW,yp);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,255,255,.3)';
+    ctx.font=`bold 10px Barlow`;
+    ctx.textAlign='right';
+    ctx.fillText(p+'th',PL-7,yp+3.5);
+  });
+
+  // Axis labels
+  ctx.fillStyle=MUTED;ctx.font='11px Barlow';ctx.textAlign='center';
+  ctx.fillText('Fall',PL,H-8);
+  ctx.fillText('Spring',PL+cW,H-8);
+
+  const xF=PL, xS=PL+cW;
+
+  // Lines + dots
+  slopeValid.forEach(s=>{
+    const yF=yP(s.fp), yS=yP(s.sp);
+    const col=gc[s.g];
+    ctx.beginPath();ctx.moveTo(xF,yF);ctx.lineTo(xS,yS);
+    ctx.strokeStyle=col+'65';ctx.lineWidth=1.6;ctx.stroke();
+    [[xF,yF],[xS,yS]].forEach(([px,py])=>{
+      ctx.beginPath();ctx.arc(px,py,3.8,0,Math.PI*2);
+      ctx.fillStyle=col+'CC';ctx.fill();
+    });
+  });
+
+  // Store for hover
+  canvas._data={slopeValid,xF,xS,yP,PT,PB,cH,minP,maxP};
+}
+
+drawSlope();
+window.addEventListener('resize',()=>setTimeout(drawSlope,80));
+
+// Slope hover
+const ttEl=document.getElementById('tt');
+document.getElementById('slopeCanvas').addEventListener('mousemove',e=>{
+  const canvas=document.getElementById('slopeCanvas');
+  const d=canvas._data;
+  if(!d)return;
+  const rect=canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+  let found=null;
+  d.slopeValid.forEach(s=>{
+    const yF=d.yP(s.fp), yS=d.yP(s.sp);
+    [[d.xF,yF],[d.xS,yS]].forEach(([px,py])=>{
+      if(Math.hypot(mx-px,my-py)<10)found=s;
+    });
+  });
+  if(found){
+    const dpStr=found.dp>=0?`+${found.dp.toFixed(1)}`:found.dp.toFixed(1);
+    ttEl.innerHTML=`<strong style="color:#FFB600">${found.name}</strong>Fall: ${found.fp}th → Spring: ${found.sp}th<br>Δ Pctile: ${dpStr}<br>CGP: ${found.cgp!=null?found.cgp.toFixed(1)+'th':'—'}`;
+    ttEl.style.opacity='1';
+    ttEl.style.left=(e.clientX+14)+'px';
+    ttEl.style.top=(e.clientY-20)+'px';
+  } else {
+    ttEl.style.opacity='0';
+  }
+});
+document.getElementById('slopeCanvas').addEventListener('mouseleave',()=>{ttEl.style.opacity='0'});
+
+// ── STUDENT TABLE ─────────────────────────────────────────────────────────────
+function cgpColor(v){if(v===null)return MUTED;if(v>=75)return GREEN;if(v>=50)return GOLD;return RED}
+
+function renderTable(grade){
+  const list=grade==='all'?students:students.filter(s=>s.g===grade);
+  document.getElementById('studentTableBody').innerHTML=list.map(s=>{
+    const agStr=s.ag!==null?`<strong style="color:var(--gold)">+${s.ag}</strong>`:'<span class="na">—</span>';
+    const egStr=s.eg!==null?`+${s.eg}`:'<span class="na">—</span>';
+    const arStr=s.ar!==null?`${s.ar.toFixed(2)}×`:'<span class="na">—</span>';
+    const fpStr=s.fp!==null?`${s.fp}%`:'<span class="na">—</span>';
+    const dpStr=s.dp!==null?(s.dp>=0?`<span style="color:var(--green)">+${s.dp.toFixed(1)}</span>`:`<span style="color:var(--red)">${s.dp.toFixed(1)}</span>`):'<span class="na">—</span>';
+    const col=cgpColor(s.cgp);
+    const bar=s.cgp!=null?Math.round(s.cgp):0;
+    const cgpHtml=s.cgp!=null?`<div class="cgp-wrap"><span style="color:${col};font-weight:700;width:38px">${s.cgp.toFixed(1)}</span><div class="cgp-bg"><div class="cgp-fill" style="width:${bar}%;background:${col}"></div></div></div>`:'<span class="na">—</span>';
+    const exHtml=s.ex?'<span class="chk">✓</span>':'<span class="xmark">✗</span>';
+    const retHtml=s.ret?'<span class="chk">✓</span>':(s.fp!==null&&s.fp>=95?'<span class="xmark">✗</span>':'<span class="na">—</span>');
+    return `<tr><td><strong>${s.name}</strong></td><td>${s.g}</td><td>${s.fall!==null?s.fall:'<span class="na">—</span>'}</td><td>${s.spr}</td><td>${agStr}</td><td style="color:var(--muted)">${egStr}</td><td>${arStr}</td><td>${fpStr}</td><td>${s.sp!==null?s.sp+'%':'<span class="na">—</span>'}</td><td>${dpStr}</td><td>${cgpHtml}</td><td>${exHtml}</td><td>${retHtml}</td></tr>`;
+  }).join('');
+}
+
+function filterGrade(grade,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable(grade);
+}
+
+renderTable('all');
+</script>
+</body>
+</html>
